@@ -15,21 +15,29 @@ extension View {
 }
 
 struct ContentView: View {
-    @State private var cards = Array<Card>(repeating: .example, count: 10)
-    
+    @State private var cards = [Card](repeating: .example, count: 10)
+
     var body: some View {
         ZStack {
             Image(.background)
                 .resizable()
                 .ignoresSafeArea()
-            
+
             ZStack {
                 ForEach(0..<cards.count, id: \.self) { index in
-                    CardView(card: cards[index])
-                        .stacked(at: index, in: cards.count)
+                    CardView(card: cards[index]) {
+                        withAnimation {  // other cards will automatically slide up.
+                            removeCard(at: index)
+                        }
+                    }
+                    .stacked(at: index, in: cards.count)
                 }
             }
         }
+    }
+
+    func removeCard(at index: Int) {
+        cards.remove(at: index)
     }
 }
 

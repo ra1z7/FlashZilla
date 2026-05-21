@@ -5,6 +5,7 @@
 //  Created by Purnaman Rai (College) on 16/05/2026.
 //
 
+import Combine
 import SwiftUI
 
 extension View {
@@ -17,7 +18,14 @@ extension View {
 struct ContentView: View {
     @Environment(\.accessibilityDifferentiateWithoutColor)
     var differentiateWithoutColor
+
     @State private var cards = [Card](repeating: .example, count: 10)
+
+    @State private var timeRemaining = 60
+    let timer = Timer.publish(every: 1, on: .main, in: .common).autoconnect()
+
+    @Environment(\.scenePhase) var scenePhase
+    @State private var isActive = true
 
     var body: some View {
         ZStack {
@@ -25,14 +33,24 @@ struct ContentView: View {
                 .resizable()
                 .ignoresSafeArea()
 
-            ZStack {
-                ForEach(0..<cards.count, id: \.self) { index in
-                    CardView(card: cards[index]) {
-                        withAnimation {  // other cards will automatically slide up.
-                            removeCard(at: index)
+            VStack {
+                Text("Time: \(timeRemaining)")
+                    .font(.title2.bold().monospaced())
+                    .foregroundStyle(timeRemaining > 10 ? .white : .red)
+                    .padding(.horizontal, 20)
+                    .padding(.vertical, 10)
+                    .background(.black.opacity(0.5), in: .capsule)
+                    .contentTransition(.numericText())
+
+                ZStack {
+                    ForEach(0..<cards.count, id: \.self) { index in
+                        CardView(card: cards[index]) {
+                            withAnimation {  // other cards will automatically slide up.
+                                removeCard(at: index)
+                            }
                         }
+                        .stacked(at: index, in: cards.count)
                     }
-                    .stacked(at: index, in: cards.count)
                 }
             }
 
@@ -55,6 +73,22 @@ struct ContentView: View {
                     .foregroundStyle(.white)
                     .padding()
                 }
+            }
+        }
+        .onReceive(timer) { time in
+            guard isActive else { return }
+
+            if timeRemaining > 0 {
+                withAnimation {
+                    timeRemaining -= 1
+                }
+            }
+        }
+        .onChange(of: scenePhase) {
+            if scenePhase == .active {
+                isActive = true
+            } else {
+                isActive = false
             }
         }
     }

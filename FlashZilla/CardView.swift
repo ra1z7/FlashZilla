@@ -11,13 +11,26 @@ struct CardView: View {
     @State private var isShowingAnswer = false
     @State private var offset = CGSize.zero
 
+    @Environment(\.accessibilityDifferentiateWithoutColor)
+    var differentiateWithoutColor
+
     let card: Card
     var removal: (() -> Void)? = nil
 
     var body: some View {
         ZStack {
             RoundedRectangle(cornerRadius: 25)
-                .fill(.white)
+                .fill(
+                    differentiateWithoutColor
+                        ? .white
+                        : .white.opacity(1 - Double(abs(offset.width) / 100))
+                )
+                .background(
+                    differentiateWithoutColor
+                        ? nil
+                        : RoundedRectangle(cornerRadius: 25)
+                            .fill(offset.width > 0 ? .green : .red)
+                )
                 .shadow(radius: 10)
 
             VStack {

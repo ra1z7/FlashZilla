@@ -25,7 +25,7 @@ struct ContentView: View {
     let timer = Timer.publish(every: 1, on: .main, in: .common).autoconnect()
 
     @Environment(\.scenePhase) var scenePhase
-    @State private var isActive = true
+    @State private var isTimerActive = true
 
     var body: some View {
         ZStack {
@@ -34,13 +34,32 @@ struct ContentView: View {
                 .ignoresSafeArea()
 
             VStack {
-                Text("Time: \(timeRemaining)")
-                    .font(.title2.bold().monospaced())
-                    .foregroundStyle(timeRemaining > 10 ? .white : .red)
-                    .padding(.horizontal, 20)
-                    .padding(.vertical, 10)
-                    .background(.black.opacity(0.5), in: .capsule)
-                    .contentTransition(.numericText())
+                HStack {
+                    Text("Time: \(timeRemaining)")
+                        .font(.title2.bold().monospaced())
+                        .foregroundStyle(timeRemaining > 10 ? .white : .red)
+                        .contentTransition(.numericText())
+                        .padding(.horizontal, 20)
+                        .padding(.vertical, 10)
+                        .background(.black.opacity(0.5), in: .capsule)
+
+                    if cards.isEmpty || timeRemaining == 0 {
+                        Button {
+                            resetCards()
+                        } label: {
+                            Label(
+                                "Start Again",
+                                systemImage:
+                                    "arrow.trianglehead.clockwise.rotate.90"
+                            )
+                        }
+                        .font(.title2.monospaced())
+                        .foregroundStyle(.black)
+                        .padding(.horizontal, 20)
+                        .padding(.vertical, 10)
+                        .background(.white, in: .capsule)
+                    }
+                }
 
                 ZStack {
                     ForEach(0..<cards.count, id: \.self) { index in
@@ -52,6 +71,7 @@ struct ContentView: View {
                         .stacked(at: index, in: cards.count)
                     }
                 }
+                .allowsHitTesting(timeRemaining > 0)
             }
 
             if differentiateWithoutColor {
@@ -76,7 +96,7 @@ struct ContentView: View {
             }
         }
         .onReceive(timer) { time in
-            guard isActive else { return }
+            guard isTimerActive else { return }
 
             if timeRemaining > 0 {
                 withAnimation {
@@ -86,15 +106,27 @@ struct ContentView: View {
         }
         .onChange(of: scenePhase) {
             if scenePhase == .active {
-                isActive = true
+                if !cards.isEmpty {
+                    isTimerActive = true
+                }
             } else {
-                isActive = false
+                isTimerActive = false
             }
         }
     }
 
     func removeCard(at index: Int) {
         cards.remove(at: index)
+
+        if cards.isEmpty {
+            isTimerActive = false
+        }
+    }
+
+    func resetCards() {
+        cards = [Card](repeating: .example, count: 10)
+        timeRemaining = 60
+        isTimerActive = true
     }
 }
 

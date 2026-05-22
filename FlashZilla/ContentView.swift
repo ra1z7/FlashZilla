@@ -29,7 +29,7 @@ struct ContentView: View {
 
     var body: some View {
         ZStack {
-            Image(decorative: "background")
+            Image(.background)
                 .resizable()
                 .ignoresSafeArea()
 
@@ -69,6 +69,8 @@ struct ContentView: View {
                             }
                         }
                         .stacked(at: index, in: cards.count)
+                        .allowsHitTesting(index == cards.count - 1)  // only allow gesture if it's the top card
+                        .accessibilityHidden(index < cards.count - 1)  // don't read aloud the cards behind
                     }
                 }
                 .allowsHitTesting(timeRemaining > 0)

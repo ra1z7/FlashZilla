@@ -18,6 +18,8 @@ extension View {
 struct ContentView: View {
     @Environment(\.accessibilityDifferentiateWithoutColor)
     var differentiateWithoutColor
+    @Environment(\.accessibilityVoiceOverEnabled)
+    var accessibilityVoiceOverEnabled
 
     @State private var cards = [Card](repeating: .example, count: 10)
 
@@ -29,7 +31,7 @@ struct ContentView: View {
 
     var body: some View {
         ZStack {
-            Image(.background)
+            Image(decorative: "background")
                 .resizable()
                 .ignoresSafeArea()
 
@@ -76,20 +78,38 @@ struct ContentView: View {
                 .allowsHitTesting(timeRemaining > 0)
             }
 
-            if differentiateWithoutColor {
+            if differentiateWithoutColor || accessibilityVoiceOverEnabled {
                 VStack {
                     Spacer()
 
                     HStack {
-                        Image(systemName: "xmark.circle")
-                            .padding()
-                            .background(.black.opacity(0.7), in: .circle)
+                        Button {
+                            withAnimation {
+                                removeCard(at: cards.count - 1)
+                            }
+                        } label: {
+                            Image(systemName: "xmark.circle")
+                                .padding()
+                                .background(.black.opacity(0.7), in: .circle)
+                        }
+                        .accessibilityLabel("Wrong")
+                        .accessibilityHint(
+                            "Mark your answer as being incorrect."
+                        )
 
                         Spacer()
 
-                        Image(systemName: "checkmark.circle")
-                            .padding()
-                            .background(.black.opacity(0.7), in: .circle)
+                        Button {
+                            withAnimation {
+                                removeCard(at: cards.count - 1)
+                            }
+                        } label: {
+                            Image(systemName: "checkmark.circle")
+                                .padding()
+                                .background(.black.opacity(0.7), in: .circle)
+                        }
+                        .accessibilityLabel("Correct")
+                        .accessibilityHint("Mark your answer as being correct.")
                     }
                     .font(.largeTitle)
                     .foregroundStyle(.white)

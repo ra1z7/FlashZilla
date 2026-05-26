@@ -14,12 +14,23 @@ struct EditCards: View {
     @State private var newPrompt = ""
     @State private var newAnswer = ""
 
+    enum FocusField {
+        case prompt, answer
+    }
+
+    @FocusState private var focusedField: FocusField?
+
     var body: some View {
         NavigationStack {
             Form {
                 Section("Add New Card") {
                     TextField("Prompt", text: $newPrompt)
+                        .focused($focusedField, equals: .prompt)
+                        .submitLabel(.next)
+                        .onSubmit { focusedField = .answer }
                     TextField("Answer", text: $newAnswer)
+                        .focused($focusedField, equals: .answer)
+                        .submitLabel(.done)
                     Button("Add Card", action: addCard)
                 }
 
@@ -38,6 +49,7 @@ struct EditCards: View {
             .toolbar {
                 Button("Done") { dismiss() }
             }
+            .onAppear { focusedField = .prompt }
         }
     }
 

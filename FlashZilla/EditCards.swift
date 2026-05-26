@@ -20,8 +20,7 @@ struct EditCards: View {
                 Section("Add New Card") {
                     TextField("Prompt", text: $newPrompt)
                     TextField("Answer", text: $newAnswer)
-
-                    Button("Add Card") {}
+                    Button("Add Card", action: addCard)
                 }
 
                 Section(cards.isEmpty ? "" : "All Cards") {
@@ -40,6 +39,19 @@ struct EditCards: View {
                 Button("Done") { dismiss() }
             }
         }
+    }
+
+    func addCard() {
+        let trimmedPrompt = newPrompt.trimmingCharacters(in: .whitespaces)
+        let trimmedAnswer = newAnswer.trimmingCharacters(in: .whitespaces)
+
+        guard !trimmedPrompt.isEmpty && !trimmedAnswer.isEmpty else { return }
+
+        let newCard = Card(prompt: trimmedPrompt, answer: trimmedAnswer)
+        cards.insert(newCard, at: 0)
+
+        newPrompt = ""
+        newAnswer = ""
     }
 }
 

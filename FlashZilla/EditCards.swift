@@ -90,6 +90,7 @@ struct EditCards: View {
 
         let newCard = Card(prompt: trimmedPrompt, answer: trimmedAnswer)
         cards.insert(newCard, at: 0)
+        saveCardsToDisk()
 
         newPrompt = ""
         newAnswer = ""

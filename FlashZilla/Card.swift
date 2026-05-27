@@ -7,9 +7,12 @@
 
 import Foundation
 
-struct Card {
+struct Card: Codable {
     let prompt: String
     let answer: String
-    
-    static let example = Card(prompt: "What is the full form of SSD?", answer: "Solid State Drive")
+
+    static let example = Card(
+        prompt: "What is the full form of SSD?",
+        answer: "Solid State Drive"
+    )
 }

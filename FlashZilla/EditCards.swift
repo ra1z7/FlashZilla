@@ -10,7 +10,7 @@ import SwiftUI
 struct EditCards: View {
     @Environment(\.dismiss) var dismiss
 
-    @State private var cards = [Card.example]
+    @State private var cards = [Card]()
     @State private var newPrompt = ""
     @State private var newAnswer = ""
 
@@ -49,7 +49,27 @@ struct EditCards: View {
             .toolbar {
                 Button("Done") { dismiss() }
             }
-            .onAppear { focusedField = .prompt }
+            .onAppear {
+                loadCardsFromDisk()
+                focusedField = .prompt
+            }
+        }
+    }
+
+    func loadCardsFromDisk() {
+        if let savedCards = UserDefaults.standard.data(forKey: "Cards") {
+            if let decodedCards = try? JSONDecoder().decode(
+                [Card].self,
+                from: savedCards
+            ) {
+                self.cards = decodedCards
+            }
+        }
+    }
+
+    func saveCardsToDisk() {
+        if let encodedCards = try? JSONEncoder().encode(cards) {
+            UserDefaults.standard.set(encodedCards, forKey: "Cards")
         }
     }
 

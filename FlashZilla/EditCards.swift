@@ -43,11 +43,20 @@ struct EditCards: View {
                                 .foregroundStyle(.secondary)
                         }
                     }
+                    .onDelete { offsets in
+                        cards.remove(atOffsets: offsets)
+                    }
                 }
             }
             .navigationTitle("Edit Cards")
             .toolbar {
-                Button("Done") { dismiss() }
+                Button(focusedField != nil ? "Cancel" : "Done") {
+                    if focusedField != nil {
+                        focusedField = nil
+                    } else {
+                        dismiss()
+                    }
+                }
             }
             .onAppear {
                 loadCardsFromDisk()

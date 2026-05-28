@@ -21,7 +21,8 @@ struct ContentView: View {
     @Environment(\.accessibilityVoiceOverEnabled)
     var accessibilityVoiceOverEnabled
 
-    @State private var cards = [Card](repeating: .example, count: 10)
+    @State private var cards = [Card]()
+    @State private var showingEditScreen = false
 
     @State private var timeRemaining = 60
     let timer = Timer.publish(every: 1, on: .main, in: .common).autoconnect()
@@ -78,6 +79,25 @@ struct ContentView: View {
                 .allowsHitTesting(timeRemaining > 0)
             }
 
+            VStack {
+                HStack {
+                    Spacer()
+
+                    Button {
+                        showingEditScreen = true
+                    } label: {
+                        Image(systemName: "plus")
+                            .font(.title2)
+                            .foregroundStyle(.white)
+                            .padding()
+                            .background(.black.opacity(0.7), in: .circle)
+                    }
+                }
+
+                Spacer()
+            }
+            .padding()
+
             if differentiateWithoutColor || accessibilityVoiceOverEnabled {
                 VStack {
                     Spacer()
@@ -117,6 +137,9 @@ struct ContentView: View {
                 }
             }
         }
+        .sheet(isPresented: $showingEditScreen, onDismiss: resetCards) {
+            EditCards()
+        }
         .onReceive(timer) { time in
             guard isTimerActive else { return }
 
@@ -135,6 +158,18 @@ struct ContentView: View {
                 isTimerActive = false
             }
         }
+        .onAppear(perform: resetCards)
+    }
+
+    func loadCardsFromDisk() {
+        if let savedCards = UserDefaults.standard.data(forKey: "Cards") {
+            if let decodedCards = try? JSONDecoder().decode(
+                [Card].self,
+                from: savedCards
+            ) {
+                self.cards = decodedCards
+            }
+        }
     }
 
     func removeCard(at index: Int) {
@@ -148,9 +183,9 @@ struct ContentView: View {
     }
 
     func resetCards() {
-        cards = [Card](repeating: .example, count: 10)
         timeRemaining = 60
         isTimerActive = true
+        loadCardsFromDisk()
     }
 }
 
